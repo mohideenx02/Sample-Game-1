@@ -211,15 +211,21 @@ CAR_MODELS = [
     }
 ]
 
-# Bullet Class for Unlimited Mounted Machine Gun
+# Bullet Class for Unlimited Mounted Machine Gun & Rear Heavy Cannon
 class Bullet:
-    def __init__(self, x, y, direction="UP"):
+    def __init__(self, x, y, direction="UP", is_heavy=False):
         self.x = x
         self.y = y
-        self.w = 6
-        self.h = 16
         self.direction = direction
-        self.speed = -18.0 if direction == "UP" else 18.0
+        self.is_heavy = is_heavy
+        if is_heavy:
+            self.w = 14
+            self.h = 24
+            self.speed = -15.0 if direction == "UP" else 15.0
+        else:
+            self.w = 6
+            self.h = 16
+            self.speed = -18.0 if direction == "UP" else 18.0
 
     def get_rect(self):
         return pygame.Rect(self.x - self.w // 2, self.y - self.h // 2, self.w, self.h)
@@ -229,12 +235,19 @@ class Bullet:
 
     def draw(self, surface):
         ox, oy = int(self.x), int(self.y)
-        color = (255, 230, 50) if self.direction == "UP" else (255, 120, 30)
-        pygame.draw.rect(surface, color, (ox - 3, oy - 8, 6, 16), border_radius=3)
-        # Bullet glow
-        s = pygame.Surface((18, 24), pygame.SRCALPHA)
-        pygame.draw.ellipse(s, (*color, 90), (0, 0, 18, 24))
-        surface.blit(s, (ox - 9, oy - 12))
+        color = (255, 230, 50) if self.direction == "UP" else (255, 80, 20)
+        
+        if self.is_heavy:
+            pygame.draw.rect(surface, color, (ox - self.w // 2, oy - self.h // 2, self.w, self.h), border_radius=4)
+            s = pygame.Surface((self.w + 16, self.h + 16), pygame.SRCALPHA)
+            pygame.draw.ellipse(s, (*color, 120), (0, 0, self.w + 16, self.h + 16))
+            surface.blit(s, (ox - (self.w + 16) // 2, oy - (self.h + 16) // 2))
+        else:
+            pygame.draw.rect(surface, color, (ox - 3, oy - 8, 6, 16), border_radius=3)
+            # Bullet glow
+            s = pygame.Surface((18, 24), pygame.SRCALPHA)
+            pygame.draw.ellipse(s, (*color, 90), (0, 0, 18, 24))
+            surface.blit(s, (ox - 9, oy - 12))
 
 # Particle Class
 class Particle:
@@ -332,23 +345,34 @@ class PoliceCar:
 
     def draw(self, surface):
         ox, oy = self.x, self.y
+        # Drop Shadow
+        s = pygame.Surface((self.w + 16, self.h + 16), pygame.SRCALPHA)
+        pygame.draw.rect(s, (0, 0, 0, 140), (8, 10, self.w, self.h), border_radius=10)
+        surface.blit(s, (ox - 4, oy - 4))
+
         wheel_w, wheel_h = 8, 16
-        pygame.draw.rect(surface, (20, 20, 20), (ox - 2, oy + 8, wheel_w, wheel_h), border_radius=3)
-        pygame.draw.rect(surface, (20, 20, 20), (ox + self.w - 6, oy + 8, wheel_w, wheel_h), border_radius=3)
-        pygame.draw.rect(surface, (20, 20, 20), (ox - 2, oy + self.h - 22, wheel_w, wheel_h), border_radius=3)
-        pygame.draw.rect(surface, (20, 20, 20), (ox + self.w - 6, oy + self.h - 22, wheel_w, wheel_h), border_radius=3)
+        pygame.draw.rect(surface, (10, 10, 10), (ox - 2, oy + 8, wheel_w, wheel_h), border_radius=3)
+        pygame.draw.rect(surface, (10, 10, 10), (ox + self.w - 6, oy + 8, wheel_w, wheel_h), border_radius=3)
+        pygame.draw.rect(surface, (10, 10, 10), (ox - 2, oy + self.h - 22, wheel_w, wheel_h), border_radius=3)
+        pygame.draw.rect(surface, (10, 10, 10), (ox + self.w - 6, oy + self.h - 22, wheel_w, wheel_h), border_radius=3)
 
         if self.unit_type == "cruiser":
-            pygame.draw.rect(surface, (18, 22, 28), (ox, oy, self.w, self.h), border_radius=10)
-            pygame.draw.rect(surface, (245, 245, 250), (ox + 4, oy + 18, self.w - 8, 44), border_radius=4)
+            pygame.draw.rect(surface, (10, 12, 18), (ox, oy, self.w, self.h), border_radius=10) # 3D Base
+            pygame.draw.rect(surface, (22, 28, 35), (ox + 2, oy + 2, self.w - 4, self.h - 4), border_radius=8) # Top
+            pygame.draw.rect(surface, (200, 200, 205), (ox + 4, oy + 18, self.w - 8, 44), border_radius=4) # Roof Base
+            pygame.draw.rect(surface, (255, 255, 255), (ox + 6, oy + 20, self.w - 12, 40), border_radius=3) # Roof Top
             label = "POLICE"
         else:
-            pygame.draw.rect(surface, (15, 18, 22), (ox, oy, self.w, self.h), border_radius=8)
-            pygame.draw.rect(surface, (50, 55, 65), (ox + 4, oy + 12, self.w - 8, 64), border_radius=4)
+            pygame.draw.rect(surface, (8, 10, 12), (ox, oy, self.w, self.h), border_radius=8) # 3D Base
+            pygame.draw.rect(surface, (18, 22, 28), (ox + 2, oy + 2, self.w - 4, self.h - 4), border_radius=6) # Top
+            pygame.draw.rect(surface, (40, 45, 55), (ox + 4, oy + 12, self.w - 8, 64), border_radius=4) # Roof Base
+            pygame.draw.rect(surface, (60, 65, 75), (ox + 6, oy + 14, self.w - 12, 60), border_radius=3) # Roof Top
             label = "S.W.A.T"
 
-        pygame.draw.rect(surface, (40, 60, 80), (ox + 8, oy + 20, self.w - 16, 12), border_radius=3)
-        pygame.draw.rect(surface, (40, 60, 80), (ox + 8, oy + 48, self.w - 16, 10), border_radius=2)
+        pygame.draw.rect(surface, (30, 45, 60), (ox + 8, oy + 20, self.w - 16, 12), border_radius=3)
+        pygame.draw.rect(surface, (30, 45, 60), (ox + 8, oy + 48, self.w - 16, 10), border_radius=2)
+        # Glass Reflection
+        pygame.draw.rect(surface, (150, 180, 210), (ox + 10, oy + 22, self.w - 20, 2), border_radius=1)
 
         font = pygame.font.SysFont("arial", 9, bold=True)
         txt = font.render(label, True, (255, 255, 255) if self.unit_type == "swat" else (20, 20, 20))
@@ -384,8 +408,18 @@ class Roadblock:
 
     def draw(self, surface):
         ox, oy = self.x, self.y
-        pygame.draw.rect(surface, (20, 20, 25), (ox, oy, self.w, self.h), border_radius=6)
-        pygame.draw.rect(surface, (230, 40, 40), (ox + 4, oy + 4, self.w - 8, self.h - 8), border_radius=4)
+        # Drop Shadow
+        s = pygame.Surface((self.w + 16, self.h + 16), pygame.SRCALPHA)
+        pygame.draw.rect(s, (0, 0, 0, 150), (8, 10, self.w, self.h), border_radius=6)
+        surface.blit(s, (ox - 4, oy - 4))
+
+        # 3D Base
+        pygame.draw.rect(surface, (10, 10, 15), (ox, oy, self.w, self.h), border_radius=6)
+        pygame.draw.rect(surface, (30, 30, 35), (ox + 2, oy + 2, self.w - 4, self.h - 4), border_radius=5)
+        
+        # Red Section
+        pygame.draw.rect(surface, (180, 20, 20), (ox + 4, oy + 4, self.w - 8, self.h - 8), border_radius=4) # Darker base
+        pygame.draw.rect(surface, (230, 40, 40), (ox + 6, oy + 6, self.w - 12, self.h - 12), border_radius=3) # Top
 
         stripe_h = 14
         pygame.draw.rect(surface, (255, 200, 0), (ox, oy + 35, self.w, stripe_h))
@@ -419,8 +453,19 @@ class PoliceHelicopter:
         surface.blit(beam_surf, (0, 0))
 
         cx, cy = int(self.x), int(self.y)
-        pygame.draw.ellipse(surface, (30, 35, 45), (cx - 24, cy - 14, 48, 28))
-        pygame.draw.ellipse(surface, (120, 200, 255), (cx - 16, cy - 10, 32, 16))
+        
+        # High Altitude Drop Shadow
+        shadow_surf = pygame.Surface((200, 200), pygame.SRCALPHA)
+        pygame.draw.ellipse(shadow_surf, (0, 0, 0, 70), (50, 80, 100, 60))
+        surface.blit(shadow_surf, (cx - 100, cy - 20))
+
+        # Helicopter Body Bevel
+        pygame.draw.ellipse(surface, (20, 25, 30), (cx - 24, cy - 14, 48, 28)) # Dark Base
+        pygame.draw.ellipse(surface, (40, 45, 55), (cx - 22, cy - 12, 44, 24)) # Light Top
+        
+        pygame.draw.ellipse(surface, (90, 160, 210), (cx - 16, cy - 10, 32, 16))
+        # Glass Specular
+        pygame.draw.ellipse(surface, (200, 230, 255), (cx - 10, cy - 8, 20, 6))
 
         pygame.draw.line(surface, (20, 25, 35), (cx, cy + 12), (cx, cy + 38), 5)
 
@@ -429,7 +474,10 @@ class PoliceHelicopter:
         ry1 = cy + math.sin(self.rotor_angle) * 10
         rx2 = cx - math.cos(self.rotor_angle) * r_len
         ry2 = cy - math.sin(self.rotor_angle) * 10
-        pygame.draw.line(surface, (200, 210, 225), (rx1, ry1), (rx2, ry2), 3)
+        
+        # Draw Rotor with motion blur
+        pygame.draw.line(surface, (180, 190, 200), (rx1, ry1), (rx2, ry2), 4)
+        pygame.draw.line(surface, (100, 110, 120), (cx + math.cos(self.rotor_angle + 1.5) * r_len, cy + math.sin(self.rotor_angle + 1.5) * 10), (cx - math.cos(self.rotor_angle + 1.5) * r_len, cy - math.sin(self.rotor_angle + 1.5) * 10), 4)
 
         pygame.draw.circle(surface, (255, 255, 180), (cx, cy + 10), 5)
 
@@ -517,24 +565,41 @@ class PlayerCar:
         cx = custom_x if custom_x is not None else rect.centerx
         cy = custom_y if custom_y is not None else rect.centery
 
-        car_surf = pygame.Surface((self.w + 12, self.h + 12), pygame.SRCALPHA)
-        ox, oy = 6, 6
+        car_surf = pygame.Surface((self.w + 24, self.h + 24), pygame.SRCALPHA)
+        ox, oy = 12, 12
+
+        # Drop Shadow
+        pygame.draw.rect(car_surf, (0, 0, 0, 130), (ox + 6, oy + 8, self.w, self.h), border_radius=12)
 
         wheel_w, wheel_h = 8, 16
-        pygame.draw.rect(car_surf, (20, 20, 20), (ox, oy + 8, wheel_w, wheel_h), border_radius=3)
-        pygame.draw.rect(car_surf, (20, 20, 20), (ox + self.w - wheel_w, oy + 8, wheel_w, wheel_h), border_radius=3)
-        pygame.draw.rect(car_surf, (20, 20, 20), (ox, oy + self.h - 22, wheel_w, wheel_h), border_radius=3)
-        pygame.draw.rect(car_surf, (20, 20, 20), (ox + self.w - wheel_w, oy + self.h - 22, wheel_w, wheel_h), border_radius=3)
+        pygame.draw.rect(car_surf, (10, 10, 10), (ox, oy + 8, wheel_w, wheel_h), border_radius=3)
+        pygame.draw.rect(car_surf, (10, 10, 10), (ox + self.w - wheel_w, oy + 8, wheel_w, wheel_h), border_radius=3)
+        pygame.draw.rect(car_surf, (10, 10, 10), (ox, oy + self.h - 22, wheel_w, wheel_h), border_radius=3)
+        pygame.draw.rect(car_surf, (10, 10, 10), (ox + self.w - wheel_w, oy + self.h - 22, wheel_w, wheel_h), border_radius=3)
 
-        body_rect = pygame.Rect(ox + 4, oy, self.w - 8, self.h)
-        pygame.draw.rect(car_surf, self.body_color, body_rect, border_radius=12)
+        # 3D Body Base (Darker Bevel)
+        body_rect_base = pygame.Rect(ox + 4, oy, self.w - 8, self.h)
+        dark_body = (max(0, self.body_color[0]-45), max(0, self.body_color[1]-45), max(0, self.body_color[2]-45))
+        pygame.draw.rect(car_surf, dark_body, body_rect_base, border_radius=12)
+        
+        # 3D Body Top (Main Color)
+        body_rect_top = pygame.Rect(ox + 6, oy + 2, self.w - 12, self.h - 4)
+        pygame.draw.rect(car_surf, self.body_color, body_rect_top, border_radius=10)
 
         stripe_rect = pygame.Rect(ox + self.w // 2 - 3, oy + 4, 6, self.h - 8)
         pygame.draw.rect(car_surf, self.accent_color, stripe_rect, border_radius=2)
+        
+        # Specular Highlight on Hood
+        pygame.draw.rect(car_surf, (255, 255, 255, 60), (ox + 10, oy + 6, self.w - 20, 6), border_radius=2)
 
         # Mounted Machine Gun Barrels on Hood
         pygame.draw.rect(car_surf, (30, 30, 30), (ox + 10, oy - 4, 4, 10))
         pygame.draw.rect(car_surf, (30, 30, 30), (ox + self.w - 14, oy - 4, 4, 10))
+
+        # High Load Weapon on the back side
+        pygame.draw.rect(car_surf, (40, 40, 45), (ox + self.w // 2 - 10, oy + self.h - 18, 20, 14), border_radius=4)
+        pygame.draw.rect(car_surf, (20, 20, 20), (ox + self.w // 2 - 5, oy + self.h - 8, 10, 18))
+        pygame.draw.rect(car_surf, (255, 50, 0), (ox + self.w // 2 - 3, oy + self.h + 8, 6, 4))
 
         if self.model_index in [1, 2, 4]:
             wing_rect = pygame.Rect(ox + 2, oy + self.h - 6, self.w - 4, 5)
@@ -597,19 +662,34 @@ class EnemyCar:
 
     def draw(self, surface):
         ox, oy = self.x, self.y
-        wheel_w, wheel_h = 8, 16
-        pygame.draw.rect(surface, (20, 20, 20), (ox - 2, oy + 8, wheel_w, wheel_h), border_radius=3)
-        pygame.draw.rect(surface, (20, 20, 20), (ox + self.w - 6, oy + 8, wheel_w, wheel_h), border_radius=3)
-        pygame.draw.rect(surface, (20, 20, 20), (ox - 2, oy + self.h - 22, wheel_w, wheel_h), border_radius=3)
-        pygame.draw.rect(surface, (20, 20, 20), (ox + self.w - 6, oy + self.h - 22, wheel_w, wheel_h), border_radius=3)
+        # Drop Shadow
+        s = pygame.Surface((self.w + 16, self.h + 16), pygame.SRCALPHA)
+        pygame.draw.rect(s, (0, 0, 0, 120), (8, 10, self.w, self.h), border_radius=10)
+        surface.blit(s, (ox - 4, oy - 4))
 
-        pygame.draw.rect(surface, self.body_color, (ox, oy, self.w, self.h), border_radius=10)
+        wheel_w, wheel_h = 8, 16
+        pygame.draw.rect(surface, (10, 10, 10), (ox - 2, oy + 8, wheel_w, wheel_h), border_radius=3)
+        pygame.draw.rect(surface, (10, 10, 10), (ox + self.w - 6, oy + 8, wheel_w, wheel_h), border_radius=3)
+        pygame.draw.rect(surface, (10, 10, 10), (ox - 2, oy + self.h - 22, wheel_w, wheel_h), border_radius=3)
+        pygame.draw.rect(surface, (10, 10, 10), (ox + self.w - 6, oy + self.h - 22, wheel_w, wheel_h), border_radius=3)
+
+        # 3D Body Base
+        dark_body = (max(0, self.body_color[0]-50), max(0, self.body_color[1]-50), max(0, self.body_color[2]-50))
+        pygame.draw.rect(surface, dark_body, (ox, oy, self.w, self.h), border_radius=10)
+        pygame.draw.rect(surface, self.body_color, (ox + 2, oy + 2, self.w - 4, self.h - 4), border_radius=8)
+
+        # Roof & Specular
         pygame.draw.rect(surface, self.accent_color, (ox + 6, oy + 12, self.w - 12, self.h - 24), border_radius=6)
+        h_surf = pygame.Surface((self.w - 12, 4), pygame.SRCALPHA)
+        h_surf.fill((255, 255, 255, 70))
+        surface.blit(h_surf, (ox + 6, oy + 12))
 
         front_glass = pygame.Rect(ox + 8, oy + self.h - 26, self.w - 16, 10)
         rear_glass = pygame.Rect(ox + 8, oy + 14, self.w - 16, 8)
-        pygame.draw.rect(surface, (50, 70, 90), front_glass, border_radius=2)
-        pygame.draw.rect(surface, (50, 70, 90), rear_glass, border_radius=2)
+        pygame.draw.rect(surface, (30, 45, 60), front_glass, border_radius=2)
+        pygame.draw.rect(surface, (30, 45, 60), rear_glass, border_radius=2)
+        # Glass Reflection
+        pygame.draw.rect(surface, (200, 220, 255), (ox + 10, oy + self.h - 24, self.w - 20, 2), border_radius=1)
 
         pygame.draw.circle(surface, (255, 40, 40), (int(ox + 8), int(oy + 5)), 3)
         pygame.draw.circle(surface, (255, 40, 40), (int(ox + self.w - 8), int(oy + 5)), 3)
@@ -631,20 +711,31 @@ class Collectible:
         self.angle += 0.1
 
     def draw(self, surface):
+        # Drop shadow
+        shadow_r = int(self.radius * 0.8)
+        shadow_y = int(self.y + self.radius + 5)
+        s = pygame.Surface((self.radius * 4, self.radius * 4), pygame.SRCALPHA)
+        pygame.draw.ellipse(s, (0, 0, 0, 90), (self.radius, self.radius * 2, shadow_r * 2, shadow_r))
+        surface.blit(s, (int(self.x) - self.radius * 2, int(self.y) - self.radius * 2))
+        
         if self.item_type == "coin":
             width_factor = abs(math.cos(self.angle))
             curr_w = max(4, int(self.radius * 2 * width_factor))
             coin_rect = pygame.Rect(self.x - curr_w // 2, self.y - self.radius, curr_w, self.radius * 2)
-            pygame.draw.ellipse(surface, (255, 215, 0), coin_rect)
+            pygame.draw.ellipse(surface, (200, 160, 0), coin_rect) # 3D Dark Edge
+            
+            coin_rect_inner = pygame.Rect(self.x - curr_w // 2 + 1, self.y - self.radius + 1, curr_w - 2, self.radius * 2 - 2)
+            pygame.draw.ellipse(surface, (255, 215, 0), coin_rect_inner) # Bright center
             pygame.draw.ellipse(surface, (255, 255, 180), coin_rect, width=2)
         elif self.item_type == "shield":
             pulse = math.sin(pygame.time.get_ticks() * 0.008) * 2
             r = int(self.radius + pulse)
-            pygame.draw.circle(surface, (0, 180, 255), (int(self.x), int(self.y)), r)
-            pygame.draw.circle(surface, (255, 255, 255), (int(self.x), int(self.y)), r - 4, width=2)
+            pygame.draw.circle(surface, (0, 120, 200), (int(self.x), int(self.y)), r) # 3D Base
+            pygame.draw.circle(surface, (0, 180, 255), (int(self.x), int(self.y) - 2), r) # Top bright
+            pygame.draw.circle(surface, (255, 255, 255), (int(self.x), int(self.y) - 2), r - 4, width=2)
             font = pygame.font.SysFont("arial", 16, bold=True)
             txt = font.render("S", True, (255, 255, 255))
-            surface.blit(txt, txt.get_rect(center=(int(self.x), int(self.y))))
+            surface.blit(txt, txt.get_rect(center=(int(self.x), int(self.y) - 2)))
 
 # Main Game Engine Class
 class Game:
@@ -801,9 +892,8 @@ class Game:
             self.bullets.append(Bullet(cx - 12, self.player.y, "UP"))
             self.bullets.append(Bullet(cx + 12, self.player.y, "UP"))
 
-            # If police are chasing behind, automatically fire Rear Turret Bullets (Down)
-            if len(self.police_units) > 0:
-                self.bullets.append(Bullet(cx, self.player.y + self.player.h, "DOWN"))
+            # Fire High Load Rear Weapon (Down)
+            self.bullets.append(Bullet(cx, self.player.y + self.player.h + 10, "DOWN", is_heavy=True))
 
             sound_fx.play(sound_fx.shoot_sound)
 
@@ -1077,9 +1167,30 @@ class Game:
 
     def draw_road(self):
         screen.fill(COLOR_GRASS)
+        
+        # 3D Depth for Road Base (Drop Shadow)
+        pygame.draw.rect(screen, (10, 15, 20), (ROAD_MARGIN - 20, 0, ROAD_WIDTH + 40, HEIGHT))
+        
         pygame.draw.rect(screen, COLOR_ROAD, (ROAD_MARGIN, 0, ROAD_WIDTH, HEIGHT))
-        pygame.draw.line(screen, COLOR_YELLOW_LINE, (ROAD_MARGIN + 4, 0), (ROAD_MARGIN + 4, HEIGHT), 4)
-        pygame.draw.line(screen, COLOR_YELLOW_LINE, (WIDTH - ROAD_MARGIN - 4, 0), (WIDTH - ROAD_MARGIN - 4, HEIGHT), 4)
+        
+        # 3D Curb Barriers
+        curb_w = 16
+        pygame.draw.rect(screen, (80, 85, 95), (ROAD_MARGIN - curb_w, 0, curb_w, HEIGHT))
+        pygame.draw.rect(screen, (40, 45, 55), (ROAD_MARGIN, 0, 4, HEIGHT))
+        
+        pygame.draw.rect(screen, (80, 85, 95), (WIDTH - ROAD_MARGIN, 0, curb_w, HEIGHT))
+        pygame.draw.rect(screen, (20, 22, 28), (WIDTH - ROAD_MARGIN + curb_w, 0, 4, HEIGHT))
+        
+        stripe_len = 60
+        start_y = (self.road_offset * 1.5 % (stripe_len * 2)) - (stripe_len * 2)
+        for y in range(int(start_y), HEIGHT + stripe_len * 2, stripe_len * 2):
+            pygame.draw.rect(screen, (200, 30, 30), (ROAD_MARGIN - curb_w, y, curb_w, stripe_len))
+            pygame.draw.rect(screen, (200, 30, 30), (WIDTH - ROAD_MARGIN, y, curb_w, stripe_len))
+            pygame.draw.rect(screen, (140, 15, 15), (ROAD_MARGIN, y, 4, stripe_len))
+            pygame.draw.rect(screen, (140, 15, 15), (WIDTH - ROAD_MARGIN + curb_w, y, 4, stripe_len))
+            
+        pygame.draw.line(screen, COLOR_YELLOW_LINE, (ROAD_MARGIN + 12, 0), (ROAD_MARGIN + 12, HEIGHT), 4)
+        pygame.draw.line(screen, COLOR_YELLOW_LINE, (WIDTH - ROAD_MARGIN - 12, 0), (WIDTH - ROAD_MARGIN - 12, HEIGHT), 4)
 
         dash_length = 30
         gap_length = 30
