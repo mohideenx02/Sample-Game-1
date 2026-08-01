@@ -28,19 +28,19 @@ Turbo Racer 2D is a fast-paced arcade racing game built with Python and Pygame. 
 Install dependencies:
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirement.txt
 ```
 
 Run the game:
 
 ```bash
-python code.py
+python main.py
 ```
 
 ## Project Structure
 ```
-code.py            # Main game source
-requirements.txt   # Project dependencies
+main.py            # Main game source
+requirement.txt   # Project dependencies
 highscore.json     # Saved high score and selected car
 README.md          # Project documentation
 ```
